@@ -21,6 +21,7 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import SelectInput from "@components/ui/select-input";
 import { useIsRTL } from "@utils/locals";
 import UploadImageButton from "@components/ui/upload-image-button";
+import PrintFileUpload from "@components/order/print-file-upload";
 import { toast } from "react-toastify";
 
 type FormValues = {
@@ -38,6 +39,7 @@ export default function OrderDetailsPage() {
     data,
     isLoading: loading,
     error,
+    refetch,
   } = useOrderQuery(query.orderId as string);
 
   const {
@@ -154,6 +156,31 @@ export default function OrderDetailsPage() {
           </div>
         );
       },
+    },
+    {
+      title: "File in Mango",
+      key: "print_files",
+      width: 360,
+      render: (_: any, item: any) => (
+        <div>
+          <div className="flex gap-2">
+            {(["front", "back"] as const).map((side) => (
+              <PrintFileUpload
+                key={side}
+                side={side}
+                orderProductId={item.pivot.id}
+                url={item.pivot[`print_${side}_url`]}
+                orderedSide={JSON.parse(item.pivot.variation).side}
+                onChange={refetch}
+              />
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-gray-500">
+            Chỉ áp dụng khi đẩy qua Mango. File được gửi nguyên bản (PNG/JPG,
+            nên dùng 4200×4800px). Upload trước khi fulfill.
+          </p>
+        </div>
+      ),
     },
 
     {
@@ -361,8 +388,8 @@ export default function OrderDetailsPage() {
             columns={columns}
             emptyText={t("table:empty-table-data")}
             data={data?.order?.products!}
-            rowKey="id"
-            scroll={{ x: 300 }}
+            rowKey={(item: any) => item.pivot.id}
+            scroll={{ x: 900 }}
           />
         ) : (
           <span>{t("common:no-order-found")}</span>
