@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
+import printFileHandler from './orders/print-file';
 
 const execAsync = promisify(exec);
 const STORAGE_TYPES = ['images', 'customize'] as const;
@@ -37,6 +38,12 @@ export default async function handler(req: UploadRequest, res: NextApiResponse) 
 
   if (req.method !== 'POST') {
     return sendResponse(405, { error: 'Method not allowed' });
+  }
+
+  // Print files share this URL because Cloudflare's WAF skip rule only covers
+  // /api/upload-image. The handler does its own auth and file validation.
+  if (req.query.orderProductId !== undefined) {
+    return printFileHandler(req, res);
   }
 
   // PRODUCTION SECURITY: Rate limiting check

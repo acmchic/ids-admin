@@ -40,7 +40,8 @@ export default function PrintFileUpload({
     setBusy(true);
     try {
       await axios.request({
-        url: "/api/orders/print-file",
+        // Cloudflare's WAF blocks image bodies on any other URL.
+        url: file ? "/api/upload-image" : "/api/orders/print-file",
         method,
         params: { orderProductId, side },
         data: body,
@@ -50,7 +51,14 @@ export default function PrintFileUpload({
       await onChange();
       toast.success(`${label}: ${file ? "đã upload" : "đã gỡ file"}`);
     } catch (error: any) {
-      toast.error(error?.response?.data?.error || `${label}: thao tác thất bại`);
+      const status = error?.response?.status;
+      // Cloudflare and nginx answer with an HTML page instead of our JSON.
+      toast.error(
+        error?.response?.data?.error ||
+          (status === 403
+            ? `${label}: bị Cloudflare chặn (403), kiểm tra Security Events`
+            : `${label}: thao tác thất bại${status ? ` (HTTP ${status})` : ""}`)
+      );
     } finally {
       setBusy(false);
     }
