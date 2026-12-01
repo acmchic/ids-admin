@@ -22,6 +22,7 @@ import SelectInput from "@components/ui/select-input";
 import { useIsRTL } from "@utils/locals";
 import UploadImageButton from "@components/ui/upload-image-button";
 import PrintFileUpload from "@components/order/print-file-upload";
+import PrintPreview from "@components/order/print-preview";
 import { toast } from "react-toastify";
 
 type FormValues = {
@@ -175,6 +176,7 @@ export default function OrderDetailsPage() {
               />
             ))}
           </div>
+          <PrintPreview item={item} />
           <p className="mt-2 text-xs text-gray-500">
             Chỉ áp dụng khi đẩy qua Mango. File được gửi nguyên bản (PNG/JPG,
             nên dùng 4200×4800px). Upload trước khi fulfill.
