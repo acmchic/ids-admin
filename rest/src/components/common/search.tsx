@@ -20,6 +20,7 @@ type SearchProps = {
   shadow?: boolean;
   variant?: "normal" | "solid" | "outline";
   inputClassName?: string;
+  placeholder?: string;
   onSearch: (data: SearchValue) => void;
 };
 

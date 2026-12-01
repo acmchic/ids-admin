@@ -9,7 +9,6 @@ import { useTranslation } from "next-i18next";
 import {
 	Product,
 	ProductPaginator,
-	Shop,
 	SortOrder,
 } from "@ts-types/generated";
 import { useIsRTL } from "@utils/locals";
@@ -38,12 +37,12 @@ const ProductList = ({
 	selectedSlugs = [],
 	onSelectedSlugsChange,
 }: IProps) => {
-	const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+	const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.idreamshirt.com";
 
 	const { data, paginatorInfo } = products! ?? {};
 	const router = useRouter();
 	const { t } = useTranslation();
-	const { alignLeft, alignRight } = useIsRTL();
+	const { alignLeft } = useIsRTL();
 
 	const [sortingObj, setSortingObj] = useState<SortingObjType>({
 		sort: SortOrder.Desc,
@@ -101,7 +100,7 @@ const ProductList = ({
 		},
 	});
 
-	let columns = [
+	const columns = [
 		{
 			title: (
 				<input
@@ -132,12 +131,12 @@ const ProductList = ({
 			width: 74,
 			render: (image: any, { name }: { name: string }) => (
 				<Image
-					src={image?.thumbnail ? `${API_URL}/images/${image.thumbnail}` : siteSettings.product.placeholder}
+					src={image?.original ? `${API_URL}/images/${image.original}` : siteSettings.product.placeholder}
 					alt={name}
 					layout="fixed"
 					width={42}
 					height={42}
-					className="rounded overflow-hidden object-cover"
+					className="rounded overflow-hidden object-contain bg-gray-300"
 				/>
 			),
 		},
@@ -155,101 +154,9 @@ const ProductList = ({
 			dataIndex: "name",
 			key: "name",
 			align: alignLeft,
-			width: 200,
+			width: 300,
 			ellipsis: true,
 			onHeaderCell: () => onHeaderClick("name"),
-		},
-		{
-			title: t("table:table-item-group"),
-			dataIndex: "type",
-			key: "type",
-			width: 120,
-			align: "center",
-			ellipsis: true,
-			render: (type: any) => (
-				<span className="whitespace-nowrap truncate">{type?.name}</span>
-			),
-		},
-		{
-			title: t("table:table-item-shop"),
-			dataIndex: "shop",
-			key: "shop",
-			width: 120,
-			align: "center",
-			ellipsis: true,
-			render: (shop: Shop) => (
-				<span className="whitespace-nowrap truncate">{shop?.name}</span>
-			),
-		},
-		{
-			title: "Product Type",
-			dataIndex: "product_type",
-			key: "product_type",
-			width: 120,
-			align: "center",
-			render: (product_type: string) => (
-				<span className="whitespace-nowrap truncate">{product_type}</span>
-			),
-		},
-		{
-			title: (
-				<TitleWithSort
-					title={t("table:table-item-unit")}
-					ascending={
-						sortingObj.sort === SortOrder.Asc && sortingObj.column === "price"
-					}
-					isActive={sortingObj.column === "price"}
-				/>
-			),
-			className: "cursor-pointer",
-			dataIndex: "price",
-			key: "price",
-			align: alignRight,
-			width: 100,
-			onHeaderCell: () => onHeaderClick("price"),
-			// render: (value: number, record: Product) => {
-			// 	if (record?.product_type === ProductType.Variable) {
-			// 		const { price: max_price } = usePrice({
-			// 			amount: record?.max_price as number,
-			// 		});
-			// 		const { price: min_price } = usePrice({
-			// 			amount: record?.min_price as number,
-			// 		});
-			// 		return (
-			// 			<span
-			// 				className="whitespace-nowrap"
-			// 				title={`${min_price} - ${max_price}`}
-			// 			>{`${min_price} - ${max_price}`}</span>
-			// 		);
-			// 	} else {
-			// 		const { price } = usePrice({
-			// 			amount: value,
-			// 		});
-			// 		return (
-			// 			<span className="whitespace-nowrap" title={price}>
-			// 				{price}
-			// 			</span>
-			// 		);
-			// 	}
-			// },
-		},
-		{
-			title: (
-				<TitleWithSort
-					title={t("table:table-item-quantity")}
-					ascending={
-						sortingObj.sort === SortOrder.Asc &&
-						sortingObj.column === "quantity"
-					}
-					isActive={sortingObj.column === "quantity"}
-				/>
-			),
-			className: "cursor-pointer",
-			dataIndex: "quantity",
-			key: "quantity",
-			align: "center",
-			width: 100,
-			onHeaderCell: () => onHeaderClick("quantity"),
 		},
 		{
 			title: t("table:table-item-status"),
@@ -273,7 +180,7 @@ const ProductList = ({
 			dataIndex: "slug",
 			key: "slug",
 			align: alignLeft,
-			width: 220,
+			width: 300,
 			ellipsis: true,
 			render: (slug: string) => (
 				<span className="whitespace-nowrap truncate" title={slug}>
@@ -297,10 +204,6 @@ const ProductList = ({
 		},
 	];
 
-	if (router?.query?.shop) {
-		columns = columns?.filter((column) => column?.key !== "shop");
-	}
-
 	return (
 		<>
 			<div className="rounded overflow-hidden shadow mb-6">
@@ -314,7 +217,7 @@ const ProductList = ({
 				/>
 			</div>
 
-			{!!paginatorInfo.total && (
+			{!!paginatorInfo?.total && (
 				<div className="flex justify-end items-center">
 					<Pagination
 						total={paginatorInfo.total}
@@ -322,6 +225,7 @@ const ProductList = ({
 						pageSize={paginatorInfo.perPage}
 						onChange={onPagination}
 						showLessItems
+						showSizeChanger={false}
 					/>
 				</div>
 			)}
