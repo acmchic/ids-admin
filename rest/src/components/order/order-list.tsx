@@ -22,9 +22,12 @@ import { ClockLoader } from "react-spinners";
 
 import { useIsRTL } from "@utils/locals";
 import { UsState } from "../../utils/us-states";
-import { AlertTriangle, Loader2, Search, UploadCloud } from "lucide-react";
+import { AlertTriangle, Eye, Loader2, Search, ShoppingBag, UploadCloud } from "lucide-react";
 import { getApiUrl } from "../../config/api";
 import CreateIssueModal from "./create-issue-modal";
+import ArtworkBuyersModal, { ArtworkBuyersTarget } from "./artwork-buyers-modal";
+import { artworkKey, getArtworkRef } from "../../utils/orders/artwork-key";
+import { getAuthCredentials } from "@utils/auth-utils";
 import { determineAutoFulfillSelections } from "../../utils/orders/auto-fulfill-selection";
 
 import {
@@ -513,6 +516,76 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
 
   const handleToggleOpenIssues = () => {
     setShowOpenIssues(!showOpenIssues);
+  };
+
+  // How many paid orders each artwork on this page has sold: one grouped
+  // request per page instead of one per row.
+  const [artworkSales, setArtworkSales] = useState<Record<string, number>>({});
+  const [artworkSalesLoading, setArtworkSalesLoading] = useState(false);
+  const [buyersTarget, setBuyersTarget] = useState<ArtworkBuyersTarget | null>(null);
+
+  useEffect(() => {
+    const productIds = new Set<string>();
+    const imgUrls = new Set<string>();
+    (data || []).forEach((order: any) =>
+      (order.products || []).forEach((product: any) => {
+        const ref = getArtworkRef(product);
+        if (ref?.productId) productIds.add(ref.productId);
+        else if (ref?.imgUrl) imgUrls.add(ref.imgUrl);
+      })
+    );
+    if (!productIds.size && !imgUrls.size) {
+      setArtworkSales({});
+      return;
+    }
+
+    let cancelled = false;
+    setArtworkSalesLoading(true);
+    axios
+      .post(
+        "/api/orders/artwork-sales",
+        { product_ids: Array.from(productIds), img_urls: Array.from(imgUrls) },
+        { headers: { Authorization: `Bearer ${getAuthCredentials().token}` } }
+      )
+      .then(({ data: result }) => {
+        if (!cancelled) setArtworkSales(result?.counts || {});
+      })
+      .catch((error) => console.error("Failed to load artwork sales:", error))
+      .finally(() => {
+        if (!cancelled) setArtworkSalesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [data]);
+
+  const renderArtworkSales = (product: any, imageUrl: string, code: string) => {
+    const ref = getArtworkRef(product);
+    if (!ref) return null;
+    const count = artworkSales[artworkKey(ref)];
+
+    return (
+      <div className="mt-1 flex items-center justify-center gap-1">
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
+            count && count > 1 ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
+          }`}
+          title="Số đơn đã bán (đã thanh toán)"
+        >
+          <ShoppingBag className="h-3 w-3" />
+          {count === undefined ? (artworkSalesLoading ? "…" : 0) : count} đơn
+        </span>
+        <button
+          type="button"
+          onClick={() => setBuyersTarget({ ref, name: product.name, code, imageUrl })}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-gray-300 text-xs text-gray-700 hover:bg-gray-100"
+          title="Xem khách hàng đã mua artwork này"
+        >
+          <Eye className="h-3 w-3" />
+          View
+        </button>
+      </div>
+    );
   };
 
   // Filter displayed orders based on showOpenIssues - wrapped in useMemo
@@ -1455,6 +1528,8 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                 {folderPath.toUpperCase()}
               </a>
 
+              {renderArtworkSales(product, displayImageSrc, folderPath.toUpperCase())}
+
               <div className="mt-1 flex justify-center">
                 {renderProductImageUploadButton(product, linkUrl || displayImgUrl)}
               </div>
@@ -2019,6 +2094,8 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
           />
         </div>
       )}
+
+      <ArtworkBuyersModal target={buyersTarget} onClose={() => setBuyersTarget(null)} />
 
       {/* Create Issue Modal */}
       {selectedOrderForIssue && (
