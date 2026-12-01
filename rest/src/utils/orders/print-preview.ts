@@ -1,10 +1,16 @@
 export type PrintSide = "front" | "back";
 
+/** Top left corner and width of the design, in % of the shirt image */
+type PrintArea = { x: number; y: number; width: number };
+
 type Preview = {
   /** Shirt image: a blank shirt, or the order's own mockup */
   shirt: string;
   /** Design to place on a blank shirt */
   artwork?: string;
+  area?: PrintArea;
+  /** The order's own mockup, for when the artwork cannot be loaded */
+  fallback?: string;
 };
 
 const API_URL = "https://api.idreamshirt.com";
@@ -12,13 +18,13 @@ const API_URL = "https://api.idreamshirt.com";
 // Only these have a blank photo of the back, in public/mockup/<catalog>/.
 const BACK_MOCKUPS = ["3600/black"];
 
-// "_front" of 3600 in ids-server-node/config/mockupConfig.json: at most
-// 750x1200px on a 2400x2400px shirt, centered 40px above the middle.
-export const PRINT_AREA = {
-  left: `${((2400 - 750) / 2 / 2400) * 100}%`,
-  top: `${((2400 - 1200 - 80) / 2 / 2400) * 100}%`,
-  width: `${(750 / 2400) * 100}%`,
-  height: "50%",
+// Widths of "_front" and "_chest" of 3600 in ids-server-node's
+// config/mockupConfig.json. Front and back start higher than on the website,
+// at chest height, because that is where the design is printed.
+const AREAS = {
+  front: { x: 34.375, y: 23, width: 31.25 },
+  back: { x: 34.375, y: 20, width: 31.25 },
+  chest: { x: 54, y: 26.25, width: 14.58 },
 };
 
 // Same source order as resolveFulfillmentArtworkUrl() in the orders API.
@@ -41,23 +47,29 @@ export function getPrintPreview(item: any, side: PrintSide): Preview | null {
   const orderedSide = String(variation.side || "front").toLowerCase();
   const uploaded: string | undefined = pivot[`print_${side}_url`] || undefined;
 
-  if (side === "front" && !uploaded && /front|chest|pocket/.test(orderedSide)) {
-    return pivot.img_url ? { shirt: pivot.img_url } : null;
-  }
+  const ordered = (side === "front" ? /front|chest|pocket/ : /back/).test(orderedSide);
+  const artwork = uploaded || (ordered ? getArtwork(item) : undefined);
 
   const catalog = /\/media\/([^/]+)\//.exec(pivot.img_url || "")?.[1];
   const color = String(variation.color || "")
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-");
-  if (catalog !== "3600" || !color) return null;
+  const hasBlankShirt = catalog === "3600" && Boolean(color);
 
-  if (side === "front") {
-    return { shirt: `${API_URL}/mockup/3600/${color}.png`, artwork: uploaded };
+  if (side === "back") {
+    if (!hasBlankShirt || !BACK_MOCKUPS.includes(`${catalog}/${color}`)) return null;
+    return { shirt: `/mockup/${catalog}/back-${color}.png`, artwork, area: AREAS.back };
   }
-  if (!BACK_MOCKUPS.includes(`${catalog}/${color}`)) return null;
+
+  // The order's mockup already shows the design, but not an uploaded file.
+  const mockup: string | undefined =
+    ordered && !uploaded ? pivot.img_url || undefined : undefined;
+  if (!hasBlankShirt) return mockup ? { shirt: mockup } : null;
   return {
-    shirt: `/mockup/${catalog}/back-${color}.png`,
-    artwork: uploaded || (orderedSide.includes("back") ? getArtwork(item) : undefined),
+    shirt: `${API_URL}/mockup/3600/${color}.png`,
+    artwork,
+    area: uploaded || !ordered || orderedSide.includes("front") ? AREAS.front : AREAS.chest,
+    fallback: mockup,
   };
 }
