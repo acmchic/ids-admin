@@ -2,6 +2,7 @@ import Pagination from "@components/ui/pagination";
 import Image from "next/image";
 import { Table } from "@components/ui/table";
 import ActionButtons from "@components/common/action-buttons";
+import DownloadDesignButton from "@components/product/download-design-button";
 import { siteSettings } from "@settings/site.settings";
 import Badge from "@components/ui/badge/badge";
 import { useRouter } from "next/router";
@@ -193,13 +194,16 @@ const ProductList = ({
 			dataIndex: "slug",
 			key: "actions",
 			align: "center",
-			width: 80,
+			width: 120,
 			render: (slug: string, record: Product) => (
-				<ActionButtons
-					id={record?.id}
-					editUrl={`${router.asPath}/${slug}/edit`}
-					deleteModalView="DELETE_PRODUCT"
-				/>
+				<div className="inline-flex items-center space-s-5">
+					<DownloadDesignButton id={record.id} name={record.name} />
+					<ActionButtons
+						id={record?.id}
+						editUrl={`${router.asPath}/${slug}/edit`}
+						deleteModalView="DELETE_PRODUCT"
+					/>
+				</div>
 			),
 		},
 	];
