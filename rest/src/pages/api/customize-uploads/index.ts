@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { db } from "../../../config/database";
 
-const CUSTOMIZE_BASE_URL = "https://customize.idreamshirt.com/uploads/customize";
+const CUSTOMIZE_BASE_URL = `${(process.env.NEXT_PUBLIC_CUSTOMIZE_API || "https://customize.idreamshirt.com").replace(/\/$/, "")}/uploads/customize`;
 
 type UploadItem = {
   id: string;

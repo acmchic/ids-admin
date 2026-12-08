@@ -13,7 +13,7 @@ type Preview = {
   fallback?: string;
 };
 
-const API_URL = "https://api.idreamshirt.com";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.idreamshirt.com";
 
 // Only these have a blank photo of the back, in public/mockup/<catalog>/.
 const BACK_MOCKUPS = ["3600/black"];

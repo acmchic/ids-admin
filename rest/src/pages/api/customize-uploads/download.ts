@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 
-const CUSTOMIZE_BASE_URL = "https://customize.idreamshirt.com/uploads/customize";
+const CUSTOMIZE_BASE_URL = `${(process.env.NEXT_PUBLIC_CUSTOMIZE_API || "https://customize.idreamshirt.com").replace(/\/$/, "")}/uploads/customize`;
 
 const normalizeCustomizeImagePath = (imagePath?: string): string => {
   if (!imagePath) return "";

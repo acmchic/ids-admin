@@ -24,6 +24,7 @@ import UploadImageButton from "@components/ui/upload-image-button";
 import PrintFileUpload from "@components/order/print-file-upload";
 import PrintPreview from "@components/order/print-preview";
 import { toast } from "react-toastify";
+import { API_CONFIG } from "../../../config/api";
 
 type FormValues = {
   order_status: any;
@@ -159,7 +160,7 @@ export default function OrderDetailsPage() {
       },
     },
     {
-      title: "File in Mango",
+      title: "Print file (Mango / Merchize)",
       key: "print_files",
       width: 360,
       render: (_: any, item: any) => (
@@ -178,7 +179,7 @@ export default function OrderDetailsPage() {
           </div>
           <PrintPreview item={item} />
           <p className="mt-2 text-xs text-gray-500">
-            Chỉ áp dụng khi đẩy qua Mango. File được gửi nguyên bản (PNG/JPG,
+            Áp dụng khi đẩy qua Mango / Merchize. File được gửi nguyên bản (PNG/JPG,
             nên dùng 4200×4800px). Upload trước khi fulfill.
           </p>
         </div>
@@ -208,7 +209,7 @@ export default function OrderDetailsPage() {
             className="text-2xl font-semibold text-heading cursor-pointer hover:text-blue-600 transition-colors"
             onClick={() =>
               window.open(
-                `https://idreamshirt.com/orders/${data?.order?.order_num}`,
+                `${API_CONFIG.SITE_URL}/orders/${data?.order?.order_num}`,
                 "_blank"
               )
             }

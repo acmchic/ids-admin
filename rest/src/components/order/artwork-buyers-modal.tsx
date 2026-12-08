@@ -5,6 +5,7 @@ import Modal from "@components/ui/modal/modal";
 import { Loader2 } from "lucide-react";
 import { getAuthCredentials } from "@utils/auth-utils";
 import type { ArtworkRef } from "@utils/orders/artwork-key";
+import { API_CONFIG } from "../../config/api";
 
 export type ArtworkBuyersTarget = {
   ref: ArtworkRef;
@@ -139,7 +140,7 @@ const ArtworkBuyersModal = ({ target, onClose }: Props) => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <a
-                        href={`https://idreamshirt.com/orders/${buyer.tracking_number}`}
+                        href={`${API_CONFIG.SITE_URL}/orders/${buyer.tracking_number}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-accent hover:underline font-semibold"

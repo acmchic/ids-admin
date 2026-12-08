@@ -3,6 +3,7 @@ import Modal from "@components/ui/modal/modal";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { ClipboardList } from "lucide-react";
+import { ORDERS_URL } from "../../config/api";
 
 const ISSUE_API_BASE = (process.env.NEXT_PUBLIC_REST_API_ENDPOINT || "/api").replace(/\/+$/, "")
 
@@ -330,7 +331,7 @@ const CreateIssueModal: React.FC<CreateIssueModalProps> = ({
 
         // Cập nhật payment_status về null ngay khi tạo ticket refund
         try {
-          const refundResponse = await fetch(`https://orders.idreamshirt.com/api/orders/update-payment-status`, {
+          const refundResponse = await fetch(`${ORDERS_URL}/api/orders/update-payment-status`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -633,7 +634,7 @@ const CreateIssueModal: React.FC<CreateIssueModalProps> = ({
 
         // Update order status via external API (same as fulfill buttons)
         try {
-          await axios.put(`https://orders.idreamshirt.com/orders/${order.id}`, {
+          await axios.put(`${ORDERS_URL}/orders/${order.id}`, {
             status: newStatus,
           });
 
@@ -720,7 +721,7 @@ const CreateIssueModal: React.FC<CreateIssueModalProps> = ({
         console.log("🔍 newData:", newData);
 
         // Update payment_status to null - gọi đến Laravel API
-        const refundResponse = await fetch(`https://orders.idreamshirt.com/api/orders/update-payment-status`, {
+        const refundResponse = await fetch(`${ORDERS_URL}/api/orders/update-payment-status`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

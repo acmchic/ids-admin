@@ -23,7 +23,7 @@ import { ClockLoader } from "react-spinners";
 import { useIsRTL } from "@utils/locals";
 import { UsState } from "../../utils/us-states";
 import { AlertTriangle, Eye, Loader2, Search, ShoppingBag, UploadCloud } from "lucide-react";
-import { getApiUrl } from "../../config/api";
+import { API_CONFIG, getApiUrl, ORDERS_URL } from "../../config/api";
 import CreateIssueModal from "./create-issue-modal";
 import ArtworkBuyersModal, { ArtworkBuyersTarget } from "./artwork-buyers-modal";
 import { artworkKey, getArtworkRef } from "../../utils/orders/artwork-key";
@@ -189,7 +189,7 @@ const normalizeCustomizeImagePath = (imagePath?: string): string => {
 
 const buildCustomizeImageUrlFromPath = (imagePath?: string): string | null => {
   const normalizedPath = normalizeCustomizeImagePath(imagePath);
-  return normalizedPath ? `https://customize.idreamshirt.com/uploads/customize/${normalizedPath}` : null;
+  return normalizedPath ? `${process.env.NEXT_PUBLIC_CUSTOMIZE_API || "https://customize.idreamshirt.com"}/uploads/customize/${normalizedPath}` : null;
 };
 
 const isCustomizeImageUrl = (imageUrl?: string): boolean => {
@@ -783,7 +783,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
           }));
 
           try {
-            await axios.put(`https://orders.idreamshirt.com/orders/${order.id}`, {
+            await axios.put(`${ORDERS_URL}/orders/${order.id}`, {
               status: +status,
               premium_tshirt_code: premiumTshirtCodes[String(order.id)] || '3001',
             });
@@ -1200,7 +1200,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
               {/* Detail link - click to open page */}
               {record.order_num && (
                 <a
-                  href={`https://idreamshirt.com/orders/${record.order_num}`}
+                  href={`${API_CONFIG.SITE_URL}/orders/${record.order_num}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-green-600 hover:underline cursor-pointer block mb-2"
@@ -1301,7 +1301,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                     );
                     if (productSlug) {
                       window.open(
-                        `https://idreamshirt.com/products/${productSlug}/${variantName}-${nameToSlug(color)}-size_${size}`,
+                        `${API_CONFIG.SITE_URL}/products/${productSlug}/${variantName}-${nameToSlug(color)}-size_${size}`,
                         "_blank"
                       );
                     }
@@ -1713,7 +1713,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
           setLoadingRows((prev) => ({ ...prev, [id]: true }));
 
           try {
-            await axios.put(`https://orders.idreamshirt.com/orders/${id}`, {
+            await axios.put(`${ORDERS_URL}/orders/${id}`, {
               status: 2,
               premium_tshirt_code: premiumTshirtCode,
             });
@@ -1734,7 +1734,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
           setLoadingRows((prev) => ({ ...prev, [`burger-${id}`]: true }));
 
           try {
-            await axios.put(`https://orders.idreamshirt.com/orders/${id}`, {
+            await axios.put(`${ORDERS_URL}/orders/${id}`, {
               status: 9,
               premium_tshirt_code: premiumTshirtCode,
             });
@@ -1754,7 +1754,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
           setLoadingRows((prev) => ({ ...prev, [`merchize-${id}`]: true }));
 
           try {
-            await axios.put(`https://orders.idreamshirt.com/orders/${id}`, {
+            await axios.put(`${ORDERS_URL}/orders/${id}`, {
               status: 68,
               premium_tshirt_code: premiumTshirtCode,
             });
@@ -1775,7 +1775,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
           setLoadingRows((prev) => ({ ...prev, [`mango-${id}`]: true }));
 
           try {
-            const response = await axios.put(`https://orders.idreamshirt.com/orders/${id}`, {
+            const response = await axios.put(`${ORDERS_URL}/orders/${id}`, {
               status: 69,
               premium_tshirt_code: premiumTshirtCode,
             });

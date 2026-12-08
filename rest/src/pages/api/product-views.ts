@@ -18,7 +18,8 @@ type ProductImageRow = {
   image: any;
 };
 
-const IMAGE_BASE_URL = "https://api.idreamshirt.com/images";
+const IMAGE_BASE_URL = `${process.env.NEXT_PUBLIC_API_URL || "https://api.idreamshirt.com"}/images`;
+const CUSTOMIZE_UPLOADS_URL = `${(process.env.NEXT_PUBLIC_CUSTOMIZE_API || "https://customize.idreamshirt.com").replace(/\/$/, "")}/uploads/customize`;
 
 const safeJsonParse = (value: any, fallback: any) => {
   if (!value) return fallback;
@@ -46,7 +47,7 @@ const parseProductUrl = (rawUrl: string | null) => {
     return {
       productSlug,
       catalogSlug,
-      cleanUrl: `${parsed.origin}${parsed.pathname}`,
+      cleanUrl: `${(process.env.NEXT_PUBLIC_SHOP_URL || parsed.origin).replace(/\/$/, "")}${parsed.pathname}`,
     };
   } catch {
     return { productSlug: "", catalogSlug: "", cleanUrl: rawUrl };
@@ -99,10 +100,26 @@ const getProductImagesBySlug = async (slugs: string[]) => {
     uniqueSlugs
   );
 
-  return (rows as ProductImageRow[]).reduce((map, row) => {
-    map.set(row.slug, buildProductImageUrl(row.image));
-    return map;
+  const map = (rows as ProductImageRow[]).reduce((acc, row) => {
+    acc.set(row.slug, buildProductImageUrl(row.image));
+    return acc;
   }, new Map<string, string>());
+
+  // Customize products live in products_customize: image = [{ original, processed, ... }]
+  const customizeSlugs = uniqueSlugs.filter((slug) => slug.startsWith("customize-"));
+  if (customizeSlugs.length) {
+    const [customRows]: any = await db.execute(
+      `SELECT slug, image FROM products_customize WHERE slug IN (${customizeSlugs.map(() => "?").join(",")})`,
+      customizeSlugs
+    );
+    for (const row of customRows as ProductImageRow[]) {
+      const first = [].concat(safeJsonParse(row.image, []))[0] as any;
+      const imagePath = first?.processed || first?.original;
+      if (imagePath) map.set(row.slug, `${CUSTOMIZE_UPLOADS_URL}/${String(imagePath).replace(/^\/+/, "")}`);
+    }
+  }
+
+  return map;
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

@@ -15,3 +15,6 @@ export const getApiUrl = () => API_CONFIG.API_URL;
 
 
 
+
+// Orders (Laravel) base URL, no trailing slash. Local: https://order.idreamshirt.local
+export const ORDERS_URL = (process.env.NEXT_PUBLIC_REST_API_ENDPOINT || "https://orders.idreamshirt.com").replace(/\/$/, "");

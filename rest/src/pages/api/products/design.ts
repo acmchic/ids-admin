@@ -6,7 +6,7 @@ import { db } from "../../../config/database";
 import { requireSuperAdmin } from "../../../utils/orders/require-super-admin";
 
 const pipe = promisify(pipeline);
-const IMAGES_URL = "https://api.idreamshirt.com/images";
+const IMAGES_URL = `${process.env.NEXT_PUBLIC_API_URL || "https://api.idreamshirt.com"}/images`;
 
 async function openImage(path: string) {
   const url = `${IMAGES_URL}/${path.split("/").map(encodeURIComponent).join("/")}`;
