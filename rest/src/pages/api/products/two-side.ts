@@ -19,11 +19,10 @@ const parseImageOriginal = (image: unknown): string => {
   }
 };
 
-const loadProduct = async (id: number) => {
-  const [rows]: any = await db.query(
-    'SELECT id, slug, name, image, image_back FROM products WHERE id = ? LIMIT 1',
-    [id]
-  );
+const loadProduct = async (key: { id?: number; slug?: string }) => {
+  const [rows]: any = key.id
+    ? await db.query('SELECT id, slug, name, image, image_back FROM products WHERE id = ? LIMIT 1', [key.id])
+    : await db.query('SELECT id, slug, name, image, image_back FROM products WHERE slug = ? LIMIT 1', [key.slug]);
   const row = rows?.[0];
   if (!row) return null;
   return {
@@ -53,14 +52,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   if (!(await requireSuperAdmin(req, res))) return;
 
+  // GET also accepts ?slug= : the admin edit page URL is /products/<slug>/edit
+  const slug = req.method === 'GET' && typeof req.query.slug === 'string' ? req.query.slug : '';
   const id = Number(req.method === 'GET' ? req.query.id : req.body?.id);
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!slug && (!Number.isInteger(id) || id <= 0)) {
     return res.status(400).json({ error: 'Invalid product id' });
   }
 
   try {
     if (req.method === 'GET') {
-      const product = await loadProduct(id);
+      const product = await loadProduct(slug ? { slug } : { id });
       if (!product) return res.status(404).json({ error: 'Product not found' });
       return res.status(200).json(product);
     }
@@ -75,7 +76,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Invalid back image path (expected folder/folder/file.png|webp)' });
     }
 
-    const product = await loadProduct(id);
+    const product = await loadProduct({ id });
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     // Only the column changes; the previous back file stays on disk (new uploads get new names).

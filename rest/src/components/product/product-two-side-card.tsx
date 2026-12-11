@@ -12,6 +12,7 @@ import { getAuthCredentials } from "@utils/auth-utils";
 type TwoSideProduct = {
   id: number;
   slug: string;
+  name: string;
   image: string;
   image_back: string | null;
 };
@@ -30,7 +31,7 @@ const backFileName = (frontImage: string, uploadedName: string) => {
   return `${safeBase}__back_${Date.now().toString(36)}.${ext}`;
 };
 
-export default function ProductTwoSideCard({ productId }: { productId: number | string }) {
+export default function ProductTwoSideCard({ slug }: { slug: string }) {
   const [product, setProduct] = useState<TwoSideProduct | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,7 +39,7 @@ export default function ProductTwoSideCard({ productId }: { productId: number | 
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/products/two-side?id=${productId}`, { headers: authHeaders() })
+    fetch(`/api/products/two-side?slug=${encodeURIComponent(slug)}`, { headers: authHeaders() })
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error || "Không tải được sản phẩm");
@@ -50,7 +51,7 @@ export default function ProductTwoSideCard({ productId }: { productId: number | 
     return () => {
       cancelled = true;
     };
-  }, [productId]);
+  }, [slug]);
 
   const saveImageBack = async (imageBack: string | null) => {
     const response = await fetch("/api/products/two-side", {
@@ -135,6 +136,18 @@ export default function ProductTwoSideCard({ productId }: { productId: number | 
           <p className="text-sm text-body">{message?.text || "Đang tải..."}</p>
         ) : (
           <>
+            <p className="text-sm text-heading font-semibold mb-1">{product.name}</p>
+            <p className="text-xs text-body mb-4 break-all">
+              <a
+                href={`${API_CONFIG.SITE_URL}/products/${product.slug}/premium-t-shirt`}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                {`${API_CONFIG.SITE_URL}/products/${product.slug}/premium-t-shirt`}
+              </a>
+            </p>
+
             <label className="flex items-center gap-2 text-sm text-heading mb-4">
               <input
                 type="checkbox"
