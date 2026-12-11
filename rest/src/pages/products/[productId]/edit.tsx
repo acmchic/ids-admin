@@ -1,5 +1,6 @@
 import Layout from "@components/layouts/admin";
 import CreateOrUpdateProductForm from "@components/product/product-form";
+import ProductTwoSideCard from "@components/product/product-two-side-card";
 import ErrorMessage from "@components/ui/error-message";
 import Loader from "@components/ui/loader/loader";
 import { useProductQuery } from "@data/product/product.query";
@@ -23,6 +24,8 @@ export default function UpdateProductPage() {
       <div className="py-5 sm:py-8 flex border-b border-dashed border-border-base">
         <h1 className="text-lg font-semibold text-heading">Edit Product</h1>
       </div>
+      {/* Saves on its own (not part of the product form submit) */}
+      {data?.id && <ProductTwoSideCard productId={data.id} />}
       <CreateOrUpdateProductForm initialValues={data} />
     </>
   );

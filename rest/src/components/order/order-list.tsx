@@ -1318,6 +1318,24 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                     {[color, size?.toUpperCase(), side].filter(Boolean).join(' - ')}
                   </p>
                 )}
+
+                {/* "2 side" line: the back uses a separate design file */}
+                {variant?.two_side && variant?.back_design && (
+                  <a
+                    href={variant.back_design}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-flex flex-col items-center text-xs font-semibold text-red-600 hover:underline"
+                    title="Design mặt sau riêng"
+                  >
+                    <img
+                      src={variant.back_design}
+                      alt="Back design"
+                      className="w-14 h-14 object-contain bg-gray-100 rounded border border-red-300"
+                    />
+                    2 design: mặt sau riêng
+                  </a>
+                )}
               </div>
             );
           })}
