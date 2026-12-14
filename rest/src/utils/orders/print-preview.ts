@@ -48,7 +48,9 @@ export function getPrintPreview(item: any, side: PrintSide): Preview | null {
   const uploaded: string | undefined = pivot[`print_${side}_url`] || undefined;
 
   const ordered = (side === "front" ? /front|chest|pocket/ : /back/).test(orderedSide);
-  const artwork = uploaded || (ordered ? getArtwork(item) : undefined);
+  // "2 side" products carry their own back design (resolveBackArtworkUrl in the orders API).
+  const backDesign = side === "back" && variation.two_side ? variation.back_design : undefined;
+  const artwork = uploaded || (ordered ? backDesign || getArtwork(item) : undefined);
 
   const catalog = /\/media\/([^/]+)\//.exec(pivot.img_url || "")?.[1];
   const color = String(variation.color || "")
