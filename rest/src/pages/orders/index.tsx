@@ -4,7 +4,10 @@ import Search from "@components/common/search";
 import OrderList from "@components/order/order-list";
 import { useState, useCallback, useMemo } from "react";
 import ErrorMessage from "@components/ui/error-message";
-import Loader from "@components/ui/loader/loader";
+import { Loader2, ClipboardCopy, RefreshCw } from "lucide-react";
+import http from "@utils/api/http";
+import { useQueryClient } from "react-query";
+import { API_ENDPOINTS } from "@utils/api/endpoints";
 import { useOrdersQuery } from "@data/order/use-orders.query";
 import { useTranslation } from "next-i18next";
 import { serverSideTranslations } from "next-i18next/serverSideTranslations";
@@ -14,7 +17,6 @@ import { adminOnly } from "@utils/auth-utils";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { format } from "date-fns";
-import { ClipboardCopy } from "lucide-react";
 import { toast } from "react-toastify";
 import AdsDialog from "@components/ads/ads-dialog";
 
@@ -25,7 +27,24 @@ type OrderFilters = {
   status_in?: string;
 };
 
-export default function Orders() {
+export default function Orders({ localSync }: { localSync: boolean }) {
+  const queryClient = useQueryClient();
+  const [syncing, setSyncing] = useState(false);
+
+  const syncProduction = async () => {
+    if (syncing) return;
+    setSyncing(true);
+    try {
+      const { data } = await http.post("orders/sync-production", {}, { timeout: 90000 });
+      toast.success(`Đã thêm ${data.added} đơn mới, bỏ qua ${data.skipped} đơn đã có.`);
+      await queryClient.invalidateQueries([API_ENDPOINTS.ORDERS]);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Không thể đồng bộ đơn từ production.");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [orderBy, setOrder] = useState("created_vn_time");
@@ -148,7 +167,18 @@ export default function Orders() {
   );
 
   // Early returns AFTER all hooks
-  if (isLoading && !data) return <Loader text={t("common:text-loading")} />;
+  if (isLoading && !data) {
+    return (
+      <div
+        role="status"
+        className="flex flex-col items-center justify-center gap-3 text-sm text-body"
+        style={{ height: "calc(100vh - 200px)" }}
+      >
+        <Loader2 size={32} className="animate-spin text-blue-600" aria-hidden="true" />
+        {t("common:text-loading")}
+      </div>
+    );
+  }
   if (error) return <ErrorMessage message={error.message} />;
 
   const handleToggleStatusOne = () => {
@@ -215,7 +245,20 @@ export default function Orders() {
       <Card className="flex flex-col gap-4 mb-8 p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-lg font-semibold text-heading">{t("form:input-label-orders")}</h1>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            {localSync && (
+              <button
+                type="button"
+                onClick={syncProduction}
+                disabled={syncing}
+                aria-busy={syncing}
+                title="Nhập các đơn còn thiếu trong 200 đơn đã thanh toán gần nhất"
+                className="inline-flex items-center gap-2 rounded border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-wait disabled:opacity-60"
+              >
+                <RefreshCw size={16} aria-hidden="true" className={syncing ? "animate-spin" : ""} />
+                {syncing ? "Syncing orders…" : "Sync from Production"}
+              </button>
+            )}
   <button
     onClick={handleTodayFilter}
     className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
@@ -356,7 +399,7 @@ export default function Orders() {
 
           {isFetching && (
             <div className="flex items-center gap-2 text-sm text-blue-600">
-              <span className="inline-block h-4 w-4 border-b-2 border-blue-600 rounded-full animate-spin" />
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
               <span>Đang tải...</span>
             </div>
           )}
@@ -414,11 +457,16 @@ Orders.authenticate = {
 
 Orders.Layout = Layout;
 
-export const getServerSideProps: GetServerSideProps = async ({ locale, res }) => {
+export const getServerSideProps: GetServerSideProps = async ({ locale, req, res }) => {
   res.setHeader("Cache-Control", "no-store");
 
   return {
     props: {
+      localSync: process.env.NODE_ENV === "development" &&
+        /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || "") &&
+        /^https?:\/\/(order\.idreamshirt\.local|localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(
+          process.env.NEXT_PUBLIC_REST_API_ENDPOINT || ""
+        ),
       ...(await serverSideTranslations(locale!, ["table", "common", "form"])),
     },
   };

@@ -18,7 +18,6 @@ import ActionButtons from "@components/common/action-buttons";
 import TitleWithSort from "@components/ui/title-with-sort";
 import Link from "@components/ui/link";
 import Button from "@components/ui/button";
-import { ClockLoader } from "react-spinners";
 
 import { useIsRTL } from "@utils/locals";
 import { UsState } from "../../utils/us-states";
@@ -1852,6 +1851,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
               {/* MangoPrint Button */}
               <button
                 onClick={handleMangoPrint}
+                aria-busy={!!loadingRows[`mango-${id}`]}
                 disabled={loadingRows[`mango-${id}`] || orderHasOpenTicket}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-white font-semibold transition ${
                   orderHasOpenTicket
@@ -1861,9 +1861,13 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                 title={orderHasOpenTicket ? "Order có ticket đang open" : ""}
               >
                 {loadingRows[`mango-${id}`] ? (
-                  <ClockLoader size={15} color="#fff" loading={loadingRows[`mango-${id}`]} />
+                  <span className="flex h-7 w-5 items-center justify-center">
+                    <span className="flex h-7 w-5 items-center justify-center">
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  </span>
+                  </span>
                 ) : (
-                  <span className="text-lg">🥭</span>
+                  <span className="flex h-7 w-5 items-center justify-center text-lg">🥭</span>
                 )}
                 <span className="text-white font-semibold">Mango</span>
               </button>
@@ -1871,6 +1875,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
               {/* Burger Button */}
               <button
                 onClick={handleBurger}
+                aria-busy={!!loadingRows[`burger-${id}`]}
                 disabled={loadingRows[`burger-${id}`] || orderHasOpenTicket}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-white transition ${
                   orderHasOpenTicket
@@ -1880,9 +1885,13 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                 title={orderHasOpenTicket ? "Order có ticket đang open" : ""}
               >
                 {loadingRows[`burger-${id}`] ? (
-                  <ClockLoader size={15} color="#fff" loading={loadingRows[`burger-${id}`]} />
+                  <span className="flex h-7 w-5 items-center justify-center">
+                    <span className="flex h-7 w-5 items-center justify-center">
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  </span>
+                  </span>
                 ) : (
-                  <span className="text-lg">🍔</span>
+                  <span className="flex h-7 w-5 items-center justify-center text-lg">🍔</span>
                 )}
                 Burger
               </button>
@@ -1890,6 +1899,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
               {/* Merchize Button */}
               <button
                 onClick={handleMerchize}
+                aria-busy={!!loadingRows[`merchize-${id}`]}
                 disabled={loadingRows[`merchize-${id}`] || orderHasOpenTicket}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-white transition ${
                   orderHasOpenTicket
@@ -1899,7 +1909,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                 title={orderHasOpenTicket ? "Order có ticket đang open" : ""}
               >
                 {loadingRows[`merchize-${id}`] ? (
-                  <ClockLoader size={15} color="#fff" loading={loadingRows[`merchize-${id}`]} />
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                 ) : (
                   ''
                 )}
@@ -1909,6 +1919,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
               {/* Fulfill Button */}
               <button
                 onClick={handleFulfill}
+                aria-busy={!!loadingRows[id]}
                 disabled={loadingRows[id] || orderHasOpenTicket}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-white transition ${
                   orderHasOpenTicket
@@ -1918,7 +1929,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
                 title={orderHasOpenTicket ? "Order có ticket đang open" : ""}
               >
                 {loadingRows[id] ? (
-                  <ClockLoader size={15} color="#fff" loading={loadingRows[id]} />
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <BiSolidTShirt />
                 )}
@@ -1998,14 +2009,14 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
             onClick={handleSelectAllB}
             className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 flex items-center gap-2"
           >
-            <span className="text-lg">🍔</span>
+            <span className="flex h-7 w-5 items-center justify-center text-lg">🍔</span>
             All B 
           </button>
           <button
             onClick={handleSelectAllM}
             className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 font-semibold flex items-center gap-2"
           >
-            <span className="text-lg">🥭</span>
+            <span className="flex h-7 w-5 items-center justify-center text-lg">🥭</span>
             All M 
           </button>
           <button
@@ -2034,7 +2045,7 @@ const OrderList = ({ orders, onPagination, onSort, onOrder }: IProps) => {
             >
               {fulfillProgress.isProcessing ? (
                 <span className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
                   Processing...
                 </span>
               ) : (
