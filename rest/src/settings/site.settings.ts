@@ -78,6 +78,11 @@ export const siteSettings = {
         icon: "OrdersIcon",
       },
       {
+        href: ROUTES.TRAFFIC_SOURCES,
+        label: "Traffic Sources",
+        icon: "OrdersIcon",
+      },
+      {
         href: ROUTES.CUSTOMIZE_UPLOADS,
         label: "sidebar-nav-item-customize-uploads",
         icon: "CustomizeUploadsIcon",

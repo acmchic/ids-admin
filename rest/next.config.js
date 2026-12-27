@@ -13,6 +13,8 @@ const withPWA = require('next-pwa')({
 
 
 module.exports = withPWA({
+  // deploy.sh builds into a candidate folder while the current release keeps running.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   i18n,
   pwa: {
     dest: 'public',

@@ -7,6 +7,7 @@ export const ROUTES = {
   ORDER_STATUS: "/order-status",
   ORDERS: "/orders",
   PRODUCT_VIEWS: "/product-views",
+  TRAFFIC_SOURCES: "/traffic-sources",
   PRODUCTS: "/products",
   COUPONS: "/coupons",
   USERS: "/users",
